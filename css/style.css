@@ -1885,3 +1885,56 @@ dialog.sheet[open] {
   font-size: 1.7rem;
   border-radius: 14px;
 }
+
+/* ---------- Zwischenstand schmal: zwei Spalten, niedrige Kacheln ---------- */
+@media (max-width: 859px) {
+  .standings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .stand-chip {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top score"
+      "live live";
+    column-gap: 8px;
+    row-gap: 0;
+    padding: 6px 10px 6px;
+    border-radius: 12px;
+    box-shadow: inset 3px 0 0 var(--c);
+  }
+
+  .stand-top {
+    grid-area: top;
+    font-size: 0.82rem;
+  }
+
+  .stand-name {
+    max-width: none;
+  }
+
+  /* Punkte und Live-Zeile liegen direkt im Raster der Kachel */
+  .stand-bottom {
+    display: contents;
+  }
+
+  .stand-score {
+    grid-area: score;
+    font-size: 1.05rem;
+    line-height: 1.1;
+    align-self: center;
+  }
+
+  .stand-live {
+    grid-area: live;
+    font-size: 0.7rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
