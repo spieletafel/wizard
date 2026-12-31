@@ -177,7 +177,6 @@ function renderGame() {
 
   $('#round-eyebrow').textContent = `Runde ${r + 1} von ${total}`;
   $('#game-title').textContent = `${round.cards} ${plural(round.cards, 'Karte', 'Karten')}`;
-  $('#dealer-line').innerHTML = `Geber: <strong>${esc(g.players[round.dealer].name)}</strong>`;
 
   $('#track').innerHTML = g.rounds
     .map((rd, i) => `<span class="dot${rd.phase === 'done' ? ' done' : ''}${i === r ? ' current' : ''}"></span>`)
@@ -209,9 +208,8 @@ function renderBidding(g, r, order) {
   const sum = round.bids.reduce((a, b) => a + (b ?? 0), 0);
   const open = round.bids.filter((b) => b === null).length;
   $('#round-summary').innerHTML = `
-    <p>Ansagen zusammen: <strong>${sum}</strong> · Stiche in dieser Runde: <strong>${round.cards}</strong></p>
-    ${meter(sum / round.cards, sum > round.cards)}
-    ${open ? `<p class="small muted">${open} ${plural(open, 'Ansage', 'Ansagen')} noch offen</p>` : ''}`;
+    <p>Geber <strong>${esc(g.players[round.dealer].name)}</strong> · Ansagen <strong>${sum}</strong> von ${round.cards}${open ? ` · ${open} offen` : ''}</p>
+    ${meter(sum / round.cards, sum > round.cards)}`;
 
   $('#round-body').innerHTML = order.map((p) => {
     const value = round.bids[p];
@@ -223,8 +221,7 @@ function renderBidding(g, r, order) {
       canUp: G.nextBid(g, r, p, 1) !== null,
       canDown: G.nextBid(g, r, p, -1) !== null,
       tag: round.dealer === p ? '<span class="tag">Geber</span>' : '',
-      chip: '',
-      foot: value === null ? 'Noch nicht angesagt' : hint || `${value} ${plural(value, 'Stich', 'Stiche')} angesagt`,
+      foot: value === null ? 'Ansage offen' : hint || `Ansage ${value}`,
       footCls: hint ? 'warn' : value === null ? 'muted' : '',
     });
   }).join('');
@@ -243,7 +240,7 @@ function renderTricks(g, r, order) {
   const round = g.rounds[r];
   const st = G.trickState(round);
   $('#round-summary').innerHTML = `
-    <p>Stiche verteilt: <strong>${st.sum}</strong> von <strong>${round.cards}</strong></p>
+    <p>Stiche <strong>${st.sum}</strong> von ${round.cards} verteilt</p>
     ${meter(st.sum / round.cards, st.sum > round.cards)}`;
 
   $('#round-body').innerHTML = order.map((p) => {
@@ -251,14 +248,14 @@ function renderTricks(g, r, order) {
     const t = round.tricks[p];
     // Sind alle Stiche verteilt, gelten offene Felder als 0.
     const effective = t ?? (st.complete ? 0 : null);
-    let foot = 'Noch nicht eingetragen';
+    let status = 'offen';
     let footCls = 'muted';
     if (effective !== null) {
       const diff = effective - bid;
-      if (diff === 0) [foot, footCls] = ['✓ Ansage erfüllt', 'ok'];
-      else if (diff > 0) [foot, footCls] = [`${diff} über der Ansage`, 'bad'];
-      else [foot, footCls] = [`${-diff} unter der Ansage`, 'warn'];
-      if (t === null) foot = `${foot} · automatisch 0`;
+      if (diff === 0) [status, footCls] = ['✓ erfüllt', 'ok'];
+      else if (diff > 0) [status, footCls] = [`${diff} zu viel`, 'bad'];
+      else [status, footCls] = [`${-diff} zu wenig`, 'warn'];
+      if (t === null) status += ' (0)';
     }
     return playerCard(g, r, p, {
       kind: 'tricks',
@@ -267,8 +264,7 @@ function renderTricks(g, r, order) {
       canUp: (t ?? 0) < round.cards,
       canDown: t === null || t > 0,
       tag: round.dealer === p ? '<span class="tag">Geber</span>' : '',
-      chip: `<div class="bid-chip">Ansage <strong>${bid}</strong></div>`,
-      foot,
+      foot: `Ansage ${bid} · ${status}`,
       footCls,
     });
   }).join('');
@@ -281,24 +277,24 @@ function playerCard(g, r, p, o) {
   const key = `${o.kind}-${p}`;
   return `
     <li class="pcard" style="--c:${COLORS[p]}">
-      <div class="pcard-head">
+      <div class="pcard-row">
         <span class="avatar" aria-hidden="true">${p + 1}</span>
-        <span class="pname">${esc(name)}</span>
-        ${o.tag}
+        <div class="pmeta">
+          <div class="pline"><span class="pname">${esc(name)}</span>${o.tag}</div>
+          <p class="pfoot ${o.footCls ?? ''}">${o.foot}</p>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step" data-step="-1" data-kind="${o.kind}" data-p="${p}" data-key="${key}-m"
+            aria-label="${o.label} für ${esc(name)} verringern" ${o.canDown ? '' : 'disabled'}>${icon('minus')}</button>
+          <div class="val${o.value === null ? ' open' : ''}" role="spinbutton" tabindex="0"
+            data-kind="${o.kind}" data-p="${p}" data-key="${key}-v"
+            aria-label="${o.label} für ${esc(name)}" aria-valuemin="0" aria-valuemax="${round.cards}"
+            ${o.value === null ? '' : `aria-valuenow="${o.value}"`}
+            aria-valuetext="${o.value === null ? 'noch nicht eingetragen' : o.value}">${shown}</div>
+          <button type="button" class="step" data-step="1" data-kind="${o.kind}" data-p="${p}" data-key="${key}-p"
+            aria-label="${o.label} für ${esc(name)} erhöhen" ${o.canUp ? '' : 'disabled'}>${icon('plus')}</button>
+        </div>
       </div>
-      ${o.chip}
-      <div class="stepper">
-        <button type="button" class="step" data-step="-1" data-kind="${o.kind}" data-p="${p}" data-key="${key}-m"
-          aria-label="${o.label} für ${esc(name)} verringern" ${o.canDown ? '' : 'disabled'}>${icon('minus')}</button>
-        <div class="val${o.value === null ? ' open' : ''}" role="spinbutton" tabindex="0"
-          data-kind="${o.kind}" data-p="${p}" data-key="${key}-v"
-          aria-label="${o.label} für ${esc(name)}" aria-valuemin="0" aria-valuemax="${round.cards}"
-          ${o.value === null ? '' : `aria-valuenow="${o.value}"`}
-          aria-valuetext="${o.value === null ? 'noch nicht eingetragen' : o.value}">${shown}</div>
-        <button type="button" class="step" data-step="1" data-kind="${o.kind}" data-p="${p}" data-key="${key}-p"
-          aria-label="${o.label} für ${esc(name)} erhöhen" ${o.canUp ? '' : 'disabled'}>${icon('plus')}</button>
-      </div>
-      <p class="pfoot ${o.footCls ?? ''}">${o.foot}</p>
     </li>`;
 }
 

@@ -1781,3 +1781,107 @@ dialog.sheet[open] {
     display: none;
   }
 }
+
+/* ---------- Eingabe kompakt: eine Zeile je Spieler, Stepper rechts ---------- */
+
+.game-layout .input-col {
+  gap: 10px;
+}
+
+.summary {
+  padding: 10px 14px;
+  gap: 6px;
+}
+
+.summary p {
+  font-size: 0.92rem;
+}
+
+.step-item {
+  padding: 6px 8px;
+  font-size: 0.85rem;
+}
+
+.step-item span {
+  width: 22px;
+  height: 22px;
+}
+
+.input-col .players {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.input-col .pcard {
+  display: block;
+  padding: 10px 12px 10px 14px;
+  gap: 0;
+  border-radius: 16px;
+  box-shadow: inset 4px 0 0 var(--c), 0 4px 14px rgba(0, 0, 0, 0.12);
+  animation: none;
+}
+
+.pcard-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.pcard-row .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+}
+
+.pmeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pline .pname {
+  flex: 0 1 auto;
+  font-size: 1.02rem;
+}
+
+.pline .tag {
+  font-size: 0.62rem;
+  padding: 2px 6px;
+}
+
+.input-col .pfoot {
+  font-size: 0.82rem;
+  min-height: 0;
+}
+
+.input-col .stepper {
+  grid-template-columns: 44px 56px 44px;
+  gap: 6px;
+}
+
+.input-col .step {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.input-col .step .i {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.4;
+}
+
+.input-col .val {
+  min-height: 44px;
+  font-size: 1.7rem;
+  border-radius: 14px;
+}
