@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120d2a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3eeff" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Wizard">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Wizard-Zähler für 3 bis 6 Spieler: Ansagen, Stiche und Punkte. Offline nutzbar.">
+  <title>Wizard-Zähler</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Symbole (Linien-Icons) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-hat" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6.5 20c1.3-4.8 3.6-10.4 7.5-17 2.2 4 4.4 9.6 5 17"/><path d="M11.5 12.5h1"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4v16"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3.5 8l4.2 4 4.3-6.5 4.3 6.5 4.2-4-1.8 10.5H5.3z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.9-4.3 4.2 1 5.9L12 17.1l-5.2 2.8 1-5.9-4.3-4.2 5.9-.9z"/></symbol>
+  </svg>
+
+  <div class="sky" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <main id="main">
+
+    <!-- ===== Startseite: Spieler und Regeln ===== -->
+    <section id="setup" class="screen" aria-labelledby="setup-title" hidden>
+      <header class="hero">
+        <svg class="hero-hat i" aria-hidden="true"><use href="#i-hat"/></svg>
+        <h1 id="setup-title">Wizard-Zähler</h1>
+        <p class="muted">Ansagen, Stiche und Punkte – für 3 bis 6 Spieler</p>
+      </header>
+
+      <section id="resume" class="card resume" aria-labelledby="resume-title" hidden>
+        <div class="resume-text">
+          <p class="eyebrow">Spiel läuft noch</p>
+          <h2 id="resume-title" class="resume-title"></h2>
+          <p id="resume-players" class="muted small"></p>
+        </div>
+        <div class="resume-actions">
+          <button type="button" id="btn-resume" class="primary">Weiterspielen</button>
+          <button type="button" id="btn-discard" class="ghost">Verwerfen</button>
+        </div>
+      </section>
+
+      <div class="setup-grid">
+        <form id="setup-form" class="card" novalidate>
+          <div class="card-head">
+            <h2>Spieler</h2>
+            <span id="player-count" class="pill"></span>
+          </div>
+          <ol id="player-list" class="player-edit"></ol>
+          <button type="button" id="btn-add" class="ghost wide">
+            <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Spieler hinzufügen
+          </button>
+          <p class="hint muted small">Leere Namen werden zu „Spieler 1“, „Spieler 2“ usw.</p>
+        </form>
+
+        <section class="card" aria-labelledby="rules-title">
+          <div class="card-head"><h2 id="rules-title">Regeln</h2></div>
+          <label class="switch-row" for="opt-last-bidder">
+            <span>
+              <strong>Ansagen-Hausregel</strong>
+              <small class="muted">Der Geber darf die Ansagen nicht genau auf die Kartenzahl bringen.</small>
+            </span>
+            <input type="checkbox" id="opt-last-bidder" role="switch">
+          </label>
+          <label class="field-row" for="opt-dealer">
+            <span>
+              <strong>Erster Geber</strong>
+              <small class="muted">Der Geber wandert danach von Runde zu Runde weiter.</small>
+            </span>
+            <select id="opt-dealer"></select>
+          </label>
+          <p class="small muted">
+            Wertung: richtige Ansage 20 + 10 je Stich, falsche Ansage −10 je Abweichung.
+            <a href="docs/regeln.html">Alle Regeln</a>
+          </p>
+        </section>
+      </div>
+
+      <button type="button" id="btn-start" class="primary big start">
+        Spiel starten <svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
+      </button>
+    </section>
+
+    <!-- ===== Spielansicht: Ansagen und Stiche ===== -->
+    <section id="game" class="screen" aria-labelledby="game-title" hidden>
+      <header class="game-top">
+        <div class="round-info">
+          <p id="round-eyebrow" class="eyebrow"></p>
+          <h1 id="game-title" class="round-title"></h1>
+          <p id="dealer-line" class="muted small"></p>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btn-board" aria-label="Stand und Auswertung anzeigen">
+            <svg class="i" aria-hidden="true"><use href="#i-table"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-menu" aria-label="Menü öffnen">
+            <svg class="i" aria-hidden="true"><use href="#i-dots"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="track" class="track" aria-hidden="true"></div>
+      <ol id="steps" class="steps" aria-label="Ablauf der Runde"></ol>
+
+      <div id="round-summary" class="summary" aria-live="polite"></div>
+      <ol id="round-body" class="players"></ol>
+
+      <footer class="action-bar">
+        <p id="status" class="status" aria-live="polite"></p>
+        <div class="action-row">
+          <button type="button" id="btn-back" class="ghost" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-back"/></svg> <span class="lbl-long">Ansagen ändern</span><span class="lbl-short">Ansagen</span>
+          </button>
+          <button type="button" id="btn-next" class="primary big"></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ===== Endstand ===== -->
+    <section id="end" class="screen" aria-labelledby="end-title" hidden>
+      <div class="sparkles" aria-hidden="true"></div>
+      <header class="hero">
+        <svg class="hero-hat i" aria-hidden="true"><use href="#i-star"/></svg>
+        <h1 id="end-title">Endstand</h1>
+        <p id="end-sub" class="muted"></p>
+      </header>
+
+      <ol id="podium" class="podium"></ol>
+
+      <div class="end-grid">
+        <section class="card" aria-labelledby="ranking-title">
+          <div class="card-head"><h2 id="ranking-title">Rangliste</h2></div>
+          <ol id="ranking" class="ranking"></ol>
+        </section>
+        <section class="card" aria-labelledby="stats-title">
+          <div class="card-head"><h2 id="stats-title">Zahlen</h2></div>
+          <ul id="stats" class="stats"></ul>
+        </section>
+      </div>
+
+      <div class="end-actions">
+        <button type="button" id="btn-end-board" class="ghost">Auswertung</button>
+        <button type="button" id="btn-rematch" class="ghost">Rückspiel</button>
+        <button type="button" id="btn-new" class="primary">Neues Spiel</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Dialoge ===== -->
+
+  <dialog id="dlg-result" class="sheet" aria-labelledby="result-title">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <div>
+          <p id="result-eyebrow" class="eyebrow"></p>
+          <h2 id="result-title">Runde ausgewertet</h2>
+        </div>
+        <button type="button" class="icon-btn sm" data-close aria-label="Schließen">
+          <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr><th scope="col">Spieler</th><th scope="col" class="num">Ansage / Stiche</th><th scope="col" class="num">Punkte</th><th scope="col" class="num">Stand</th></tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="primary big" id="btn-result-next" data-close>Weiter</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-board" class="sheet wide" aria-labelledby="board-title">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Alle Runden</p>
+          <h2 id="board-title">Auswertung</h2>
+        </div>
+        <button type="button" class="icon-btn sm" data-close aria-label="Schließen">
+          <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <p class="small muted">Zellen zeigen Ansage / Stiche und darunter die Punkte. Eine fertige Runde lässt sich korrigieren.</p>
+      <div class="table-wrap">
+        <table class="board" id="board-table"></table>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="primary" data-close>Schließen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-menu" class="sheet" aria-labelledby="menu-title">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <div><p class="eyebrow">Menü</p><h2 id="menu-title">Spiel</h2></div>
+        <button type="button" class="icon-btn sm" data-close aria-label="Schließen">
+          <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="menu-list" id="menu-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-confirm" class="sheet narrow" aria-labelledby="confirm-title">
+    <div class="dialog-body">
+      <h2 id="confirm-title">Bist du sicher?</h2>
+      <p id="confirm-text" class="muted"></p>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="btn-confirm-no">Abbrechen</button>
+        <button type="button" class="danger" id="btn-confirm-yes">Ja</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

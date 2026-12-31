@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d1c72"/>
+      <stop offset="1" stop-color="#0b0820"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b19bff"/>
+      <stop offset="1" stop-color="#5b3fd9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <!-- Sterne im Himmel -->
+  <path d="M86 104l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f5c451"/>
+  <path d="M430 150l5 10 11 1.5-8 7.5 2 11-10-5.5-10 5.5 2-11-8-7.5 11-1.5z" fill="#cbb8ff"/>
+  <circle cx="410" cy="60" r="5" fill="#ffffff" opacity="0.8"/>
+  <circle cx="110" cy="210" r="4" fill="#ffffff" opacity="0.6"/>
+  <!-- Hut -->
+  <path d="M140 352 C 185 292 214 205 292 74 C 318 142 352 250 386 352 Z" fill="url(#hat)"/>
+  <path d="M292 74 C 330 54 364 66 356 104 C 350 128 332 124 336 110" fill="none" stroke="#f5c451" stroke-width="14" stroke-linecap="round"/>
+  <!-- Band und Krempe -->
+  <path d="M146 318 Q262 292 380 318 L382 344 Q262 318 144 344 Z" fill="#f5c451"/>
+  <ellipse cx="262" cy="356" rx="170" ry="36" fill="#7a5cf0"/>
+  <ellipse cx="262" cy="350" rx="152" ry="24" fill="#8c6cff"/>
+  <!-- Sterne auf dem Hut -->
+  <path d="M236 226l5 10 11 1.5-8 7.5 2 11-10-5.5-10 5.5 2-11-8-7.5 11-1.5z" fill="#f5c451"/>
+  <path d="M286 268l4 8 9 1.2-6.5 6 1.6 9-8-4.4-8 4.4 1.6-9-6.5-6 9-1.2z" fill="#ffffff"/>
+</svg>

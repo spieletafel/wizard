@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Wertung und Ablauf des Wizard-Zählers.">
+  <title>Regeln · Wizard-Zähler</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .rules { max-width: 760px; }
+    .rules h2 { margin-top: 10px; font-size: 1.2rem; }
+    .rules p, .rules li { line-height: 1.55; }
+    .rules ul, .rules ol { padding-left: 1.2em; display: grid; gap: 6px; }
+    .rules table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+    .rules th, .rules td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    .rules td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rules .example { background: var(--surface-hover); border-radius: 12px; padding: 12px 14px; }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <header class="hero">
+      <p class="eyebrow">Wizard-Zähler</p>
+      <h1>Regeln für den Zähler</h1>
+      <p class="muted">Dieser Zähler rechnet die Wertung. Trumpf, Zauberer und Narr stehen in der Spielanleitung.</p>
+    </header>
+
+    <article class="card rules">
+      <h2>Ablauf</h2>
+      <ul>
+        <li>Es gibt <strong>60 Karten</strong>. Runde 1 bekommt jeder 1 Karte, Runde 2 bekommt jeder 2 Karten, usw.</li>
+        <li>Anzahl der Runden: <strong>60 ÷ Spielerzahl</strong>, höchstens 20. Bei 3 Spielern sind es 20 Runden, bei 4 Spielern 15, bei 5 Spielern 12 und bei 6 Spielern 10.</li>
+        <li>Der Geber wechselt in jeder Runde einen Platz weiter.</li>
+      </ul>
+
+      <h2>Ansagen</h2>
+      <p>Jeder schätzt, wie viele Stiche er in dieser Runde machen wird: 0 bis zur Kartenzahl. Die Ansage beginnt links vom Geber, der Geber sagt zuletzt.</p>
+
+      <h2>Stiche</h2>
+      <p>Nach dem Ausspielen wird gezählt, wie viele Stiche jeder tatsächlich gemacht hat. Die Summe aller Stiche ist immer die Kartenzahl der Runde. Der Zähler prüft das.</p>
+
+      <h2>Wertung</h2>
+      <table>
+        <thead><tr><th>Fall</th><th class="num">Punkte</th></tr></thead>
+        <tbody>
+          <tr><td>Ansage stimmt</td><td class="num">20 + 10 je Stich</td></tr>
+          <tr><td>Ansage daneben</td><td class="num">−10 je Abweichung</td></tr>
+        </tbody>
+      </table>
+      <div class="example">
+        <strong>Beispiel:</strong> Anna sagt 2 an und macht 2 Stiche: 20 + 2 × 10 = <strong>40 Punkte</strong>.
+        Ben sagt 2 an und macht 0 Stiche: 2 Stiche daneben, also <strong>−20 Punkte</strong>.
+        Clara sagt 0 an und macht 3 Stiche: 3 Stiche daneben, also <strong>−30 Punkte</strong>.
+      </div>
+
+      <h2>Hausregel (optional)</h2>
+      <p>In den Einstellungen lässt sich die Hausregel „Ansagen-Hausregel“ einschalten. Der Geber darf dann die Ansagen nicht genau auf die Kartenzahl bringen. Sie ist nicht Teil der Standardregeln.</p>
+
+      <h2>Korrekturen</h2>
+      <p>Eine fertige Runde lässt sich über <em>Auswertung</em> wieder öffnen und korrigieren. Der Stand wird danach neu berechnet.</p>
+
+      <p class="small muted" style="margin-top:12px"><a href="../index.html">Zurück zum Zähler</a></p>
+    </article>
+  </main>
+</body>
+</html>
