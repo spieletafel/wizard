@@ -450,17 +450,25 @@ function openBoard() {
 // Zwischenstand: immer sichtbar oben. Zeigt Rang, Summe und die laufende Runde.
 function renderStandings(g, r) {
   const round = g.rounds[r];
-  $('#standings').innerHTML = G.ranking(g).map((e) => {
+  const bar = $('#standings');
+  // Ab fünf Spielern wird die Leiste auf schmalen Geräten dreispaltig und kompakter.
+  bar.classList.toggle('many', g.players.length > 4);
+  bar.innerHTML = G.ranking(g).map((e) => {
     const p = e.index;
-    const live = round.phase === 'bidding'
-      ? (round.bids[p] === null ? 'Ansage offen' : `Ansage ${round.bids[p]}`)
-      : `Ansage ${round.bids[p]} · ${round.tricks[p] ?? '–'} Stiche`;
+    const bid = round.bids[p];
+    const tricks = round.tricks[p] ?? '–';
+    const long = round.phase === 'bidding'
+      ? (bid === null ? 'Ansage offen' : `Ansage ${bid}`)
+      : `Ansage ${bid} · ${tricks} Stiche`;
+    const short = round.phase === 'bidding'
+      ? (bid === null ? 'A. offen' : `A. ${bid}`)
+      : `A. ${bid} · ${tricks} St.`;
     return `
       <div class="stand-chip${e.rank === 1 ? ' lead' : ''}" style="--c:${COLORS[p]}">
         <div class="stand-top"><span class="stand-rank">${e.rank}.</span><span class="stand-name">${esc(e.name)}</span></div>
         <div class="stand-bottom">
           <strong class="stand-score${e.total < 0 ? ' neg' : ''}">${e.total}</strong>
-          <small class="stand-live">${live}</small>
+          <small class="stand-live"><span class="l-long">${long}</span><span class="l-short">${short}</span></small>
         </div>
       </div>`;
   }).join('');

@@ -1938,3 +1938,45 @@ dialog.sheet[open] {
     line-height: 1.25;
   }
 }
+
+/* ---------- Ab fünf Spielern: schmal dreispaltig und kompakt ---------- */
+.l-short {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .standings.many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .standings.many .stand-chip {
+    padding: 5px 7px;
+    column-gap: 4px;
+    border-radius: 10px;
+  }
+
+  .standings.many .stand-top {
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+
+  .standings.many .stand-score {
+    font-size: 0.98rem;
+  }
+
+  .standings.many .stand-live {
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .standings.many .l-long {
+    display: none;
+  }
+
+  .standings.many .l-short {
+    display: inline;
+  }
+}
