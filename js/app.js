@@ -81,6 +81,7 @@ function attempt(fn) {
 // ---------- Anzeige-Grundgerüst ----------
 
 function render() {
+  pendingRender = false;
   const g = app.game;
   const view = !g || (app.forceSetup && !G.isFinished(g)) ? 'setup' : G.isFinished(g) ? 'end' : 'game';
   const focusKey = document.activeElement?.dataset?.key;
@@ -746,9 +747,22 @@ function setupStepper() {
 // ---------- Direkte Eingabe im Zahlenfeld ----------
 // Klick (oder Enter/Leertaste, oder eine Ziffer, auch vom Num-Block) öffnet das Feld.
 // Enter übernimmt den Wert, Escape verwirft ihn, Verlassen des Feldes übernimmt gültige Werte.
-// Wurde gerade auf einen Stepper oder ein anderes Zahlenfeld getippt? Dann
-// darf das Verlassen des Feldes nicht neu zeichnen, sonst geht der Klick verloren.
+// Berührung auf einen Stepper oder ein Zahlenfeld: Verlässt das Eingabefeld
+// dadurch, wird nicht die ganze Seite neu gezeichnet (der Klick würde verloren
+// gehen). Stattdessen wird das Zahlenfeld zurückgesetzt und danach neu gezeichnet.
 let tapOnControl = false;
+let tapAt = 0;
+let pendingRender = false;
+
+// Ersetzt das Eingabefeld wieder durch das Zahlenfeld, ohne die Seite neu zu zeichnen.
+function restoreVal(input, val, value) {
+  val.textContent = value === null ? '–' : String(value);
+  val.classList.toggle('open', value === null);
+  if (value === null) val.removeAttribute('aria-valuenow');
+  else val.setAttribute('aria-valuenow', String(value));
+  val.setAttribute('aria-valuetext', value === null ? 'noch nicht eingetragen' : String(value));
+  input.replaceWith(val);
+}
 
 function startEdit(val, seed = null) {
   if (!val || val.tagName === 'INPUT') return;
@@ -776,12 +790,26 @@ function startEdit(val, seed = null) {
   input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
 
   let done = false;
-  // ok=false: Wert ungültig, Feld bleibt offen. ok=true: übernommen oder verworfen.
+  // Schließt das Feld. Ohne Berührung eines Bedienelements wird neu gezeichnet;
+  // sonst wird nur das Zahlenfeld wiederhergestellt und beim nächsten Klick neu gezeichnet.
+  const close = (value, changed, quiet) => {
+    done = true;
+    if (changed) {
+      saveGame();
+      navigator.vibrate?.(6);
+    }
+    if (quiet) {
+      restoreVal(input, val, value);
+      pendingRender = true;
+    } else {
+      render();
+    }
+  };
   const commit = (mode) => {
     if (done) return;
-    const quiet = mode === 'blur' && tapOnControl;
+    const quiet = mode === 'blur' && tapOnControl && performance.now() - tapAt < 800;
     const text = input.value.trim();
-    if (mode === 'cancel' || text === '') { done = true; if (!quiet) render(); return; }
+    if (mode === 'cancel' || text === '') return close(cur, false, quiet);
     const n = Number(text);
     const ok = attempt(() => {
       if (n < 0 || n > round.cards) throw new RangeError(`Erlaubt sind 0 bis ${round.cards}`);
@@ -789,15 +817,10 @@ function startEdit(val, seed = null) {
       else G.setTricks(app.game, r, p, n);
       return true;
     });
-    if (!ok) {
-      if (mode === 'blur') { done = true; render(); return; }
-      input.select();
-      return;
-    }
-    done = true;
-    saveGame();
-    navigator.vibrate?.(6);
-    if (!quiet) render();
+    if (ok) return close(n, true, quiet);
+    // Ungültig: beim Verlassen verwerfen, sonst Feld offen lassen
+    if (mode === 'blur') return close(cur, false, quiet);
+    input.select();
   };
 
   input.addEventListener('keydown', (e) => {
@@ -815,10 +838,13 @@ function startEdit(val, seed = null) {
 function setupValueEdit() {
   document.addEventListener('pointerdown', (e) => {
     tapOnControl = !!e.target.closest?.('.step, .val');
+    tapAt = performance.now();
   }, true);
   document.addEventListener('click', (e) => {
-    const val = e.target.closest?.('.val[role="spinbutton"]');
-    if (val) startEdit(val);
+    const target = e.target.closest?.('.val[role="spinbutton"]');
+    const key = target?.dataset.key;
+    if (pendingRender) render();
+    if (target) startEdit(document.querySelector(`[data-key="${CSS.escape(key)}"]`));
   });
   document.addEventListener('keydown', (e) => {
     const val = e.target.closest?.('.val[role="spinbutton"]');
