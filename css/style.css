@@ -1698,25 +1698,21 @@ dialog.sheet[open] {
     margin: 0 -16px;
   }
 
+  /* Breit: Eingabe oben, Verlauf darunter, beides in einer Spalte */
   .game-layout {
-    display: grid;
-    grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.2fr);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
     gap: 18px;
-  }
-
-  .game-layout .input-col {
-    order: 0;
+    max-width: 1100px;
+    margin: 0 auto;
   }
 
   .history-col {
-    position: sticky;
-    top: 180px;
-    max-height: calc(100dvh - 200px);
+    position: static;
   }
 
   .history-scroll {
-    max-height: calc(100dvh - 330px);
+    max-height: none;
   }
 
   .input-col .players {
@@ -1772,11 +1768,6 @@ dialog.sheet[open] {
 }
 
 @media (min-width: 860px) {
-  /* Auf dem Desktop ist der Verlauf immer sichtbar, der Sprungknopf entfällt */
-  .top-actions #btn-to-history {
-    display: none;
-  }
-
   .history-scroll .board .rowhead small {
     display: none;
   }
@@ -2016,4 +2007,106 @@ dialog.sheet[open] {
 
 .val-input:focus-visible {
   outline: none;
+}
+
+/* ---------- Verlauf ohne horizontales Scrollen ---------- */
+/* Feste Spaltenbreiten: Runde und Aktion schmal, die Spieler teilen sich den Rest */
+.history-scroll {
+  overflow: hidden;
+}
+
+.history-scroll .board {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+}
+
+.history-scroll .board th,
+.history-scroll .board td {
+  padding: 8px 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-scroll .board thead th:first-child,
+.history-scroll .board tbody th {
+  width: 52px;
+  padding-left: 8px;
+}
+
+.history-scroll .board .action {
+  width: 40px;
+  padding-right: 6px;
+}
+
+.history-scroll .board thead th:not(:first-child):not(:last-child) {
+  padding-left: 6px;
+  padding-right: 4px;
+}
+
+.history-scroll .board thead th span:not(.avatar) {
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.history-scroll .board .cell small {
+  white-space: nowrap;
+  font-size: 0.74rem;
+}
+
+.history-scroll .board .cell strong {
+  font-size: 0.98rem;
+}
+
+.history-scroll .board .cell.open small {
+  font-size: 0.82rem;
+}
+
+.history-scroll .board .rnum {
+  width: 24px;
+  height: 24px;
+  margin-right: 0;
+}
+
+.history-scroll .board .avatar.sm {
+  width: 18px;
+  height: 18px;
+  font-size: 0.66rem;
+}
+
+/* Schmale Bildschirme: Verlauf nur mit Nummern, Namen stehen in der Rangliste darüber */
+.w-short {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .history-scroll .board thead th span:not(.avatar):not(.w-short) {
+    display: none;
+  }
+
+  .history-scroll .board thead th .w-long,
+  .history-scroll .board tfoot th .w-long {
+    display: none;
+  }
+
+  .history-scroll .board thead th .w-short,
+  .history-scroll .board tfoot th .w-short {
+    display: inline;
+    margin-left: 0;
+  }
+
+  .history-scroll .board .crown {
+    display: none;
+  }
+
+  .history-scroll .board .action .icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .history-scroll .board .action {
+    padding-right: 4px;
+  }
 }
