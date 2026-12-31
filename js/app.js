@@ -84,10 +84,19 @@ function render() {
   const g = app.game;
   const view = !g || (app.forceSetup && !G.isFinished(g)) ? 'setup' : G.isFinished(g) ? 'end' : 'game';
   const focusKey = document.activeElement?.dataset?.key;
+  // Scroll-Stand der Leisten merken: das Neuzeichnen darf sie nicht zurücksetzen.
+  const scrollKeep = ['standings', 'history'].map((id) => {
+    const el = document.getElementById(id);
+    return el && { el, x: el.scrollLeft, y: el.scrollTop };
+  }).filter(Boolean);
   for (const id of ['setup', 'game', 'end']) $(`#${id}`).hidden = id !== view;
   if (view === 'setup') renderSetup();
   if (view === 'game') renderGame();
   if (view === 'end') renderEnd();
+  for (const k of scrollKeep) {
+    k.el.scrollLeft = k.x;
+    k.el.scrollTop = k.y;
+  }
   document.title = view === 'game'
     ? `Runde ${G.currentRoundIndex(g) + 1} · Wizard-Zähler`
     : 'Wizard-Zähler';
@@ -185,6 +194,8 @@ function renderGame() {
   const order = G.bidOrder(round.dealer, g.players.length);
   if (round.phase === 'bidding') renderBidding(g, r, order);
   else renderTricks(g, r, order);
+  renderStandings(g, r);
+  renderHistory(g);
   renderFooter(round);
 }
 
@@ -392,9 +403,8 @@ function openResult(r) {
 
 // ---------- Auswertung (alle Runden) ----------
 
-function openBoard() {
-  const g = app.game;
-  if (!g) return;
+// Tabelle aller Runden. Wird im Verlauf und im Dialog verwendet.
+function boardHtml(g) {
   const totals = G.totals(g);
   const leaders = new Set(G.ranking(g).filter((e) => e.rank === 1).map((e) => e.index));
   const current = G.isFinished(g) ? -1 : G.currentRoundIndex(g);
@@ -416,7 +426,7 @@ function openBoard() {
       return `<td><div class="cell open"><small>${shownBid} / ${shownTricks}</small></div></td>`;
     }).join('');
     const action = pts
-      ? `<button type="button" class="ghost sm" data-act="reopen" data-r="${ri}" aria-label="Runde ${ri + 1} korrigieren">Korrigieren</button>`
+      ? `<button type="button" class="icon-btn sm" data-act="reopen" data-r="${ri}" aria-label="Runde ${ri + 1} korrigieren" title="Runde korrigieren">${icon('edit')}</button>`
       : '';
     const cls = ri === current ? 'current' : round.phase === 'bidding' && ri > current ? 'future' : '';
     return `<tr class="${cls}">
@@ -427,8 +437,44 @@ function openBoard() {
       <th scope="row">Summe</th>
       ${totals.map((v, p) => `<td class="total${leaders.has(p) ? ' lead' : ''}">${leaders.has(p) ? icon('crown', 'crown') : ''}<strong>${v}</strong></td>`).join('')}
       <td></td></tr></tfoot>`;
-  $('#board-table').innerHTML = `${head}<tbody>${rows}</tbody>${foot}`;
+  return `<table class="board">${head}<tbody>${rows}</tbody>${foot}</table>`;
+}
+
+// Verlauf in den Blick holen. Auf dem Handy liegt er unter der Eingabe.
+function showHistory() {
+  $('#history-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openBoard() {
+  if (!app.game) return;
+  $('#board-table').innerHTML = boardHtml(app.game);
   $('#dlg-board').showModal();
+}
+
+// Zwischenstand: immer sichtbar oben. Zeigt Rang, Summe und die laufende Runde.
+function renderStandings(g, r) {
+  const round = g.rounds[r];
+  $('#standings').innerHTML = G.ranking(g).map((e) => {
+    const p = e.index;
+    const live = round.phase === 'bidding'
+      ? (round.bids[p] === null ? 'Ansage offen' : `Ansage ${round.bids[p]}`)
+      : `Ansage ${round.bids[p]} · ${round.tricks[p] ?? '–'} Stiche`;
+    return `
+      <div class="stand-chip${e.rank === 1 ? ' lead' : ''}" style="--c:${COLORS[p]}">
+        <div class="stand-top"><span class="stand-rank">${e.rank}.</span><span class="stand-name">${esc(e.name)}</span></div>
+        <div class="stand-bottom">
+          <strong class="stand-score${e.total < 0 ? ' neg' : ''}">${e.total}</strong>
+          <small class="stand-live">${live}</small>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// Verlauf: alle Runden. Fertige Runden lassen sich hier korrigieren.
+function renderHistory(g) {
+  const done = g.rounds.filter((rd) => rd.phase === 'done').length;
+  $('#history-count').textContent = `${done} von ${g.rounds.length} Runden`;
+  $('#history').innerHTML = boardHtml(g);
 }
 
 async function reopenRound(ri) {
@@ -450,7 +496,7 @@ function openMenu() {
   const g = app.game;
   const round = g.rounds[G.currentRoundIndex(g)];
   const items = [
-    ['board', 'table', 'Stand und Auswertung', 'Alle Runden, Punkte und Summen'],
+    ['history', 'table', 'Verlauf zeigen', 'Alle Runden, Punkte und Korrektur'],
     round.phase === 'playing' ? ['back', 'back', 'Ansagen dieser Runde ändern', 'Stiche verwerfen, Ansagen bleiben'] : null,
     ['home', 'back', 'Zur Startseite', 'Das Spiel bleibt gespeichert'],
     ['cancel', 'trash', 'Spiel abbrechen', 'Verwirft den Stand unwiderruflich'],
@@ -464,7 +510,7 @@ function openMenu() {
 
 async function menuAction(id) {
   $('#dlg-menu').close();
-  if (id === 'board') return openBoard();
+  if (id === 'history') return showHistory();
   if (id === 'back') return backToBids();
   if (id === 'home') {
     app.forceSetup = true;
@@ -603,7 +649,7 @@ function setupEvents() {
     else if (action === 'finish') finishRound();
   });
   $('#btn-back').addEventListener('click', backToBids);
-  $('#btn-board').addEventListener('click', openBoard);
+  $('#btn-to-history').addEventListener('click', showHistory);
   $('#btn-menu').addEventListener('click', openMenu);
 
   // Endstand
@@ -628,7 +674,8 @@ function setupEvents() {
     const btn = e.target.closest('[data-menu]');
     if (btn) menuAction(btn.dataset.menu);
   });
-  $('#board-table').addEventListener('click', (e) => {
+  // „Korrigieren“ gibt es im Verlauf auf der Spielseite und im Auswertungsdialog
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-act="reopen"]');
     if (btn) reopenRound(Number(btn.dataset.r));
   });

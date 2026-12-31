@@ -10,7 +10,8 @@ Eine responsive Web-App (PWA) zum Zählen beim Kartenspiel **Wizard**: Ansagen, 
 - **Runden** werden automatisch berechnet (60 ÷ Spielerzahl, höchstens 20)
 - **Geber** wechselt pro Runde; der Geber sagt zuletzt an, wie in der Spielanleitung
 - **Stichprüfung**: Die Summe der Stiche muss die Kartenzahl ergeben, sonst zeigt die Anzeige, wie viele zu viel oder zu wenig sind
-- **Auswertung** aller Runden, mit Korrektur jeder fertigen Runde
+- **Zwischenstand immer sichtbar**: Kopf mit Rangliste aller Spieler bleibt beim Scrollen oben. Die laufende Runde zeigt Ansage und Stiche live
+- **Verlauf** aller Runden mit Punkten, auf dem Desktop links neben der Eingabe. Fertige Runden lassen sich dort korrigieren
 - **Endstand** mit Podium, Rangliste und Zahlen je Spieler; Rückspiel mit denselben Spielern
 - **Optionale Hausregel**: Der Geber darf die Ansagen nicht genau auf die Kartenzahl bringen
 - **Bedienung**: große Tasten, Halten zum schnellen Verändern, Pfeiltasten am Wert, helles und dunkles Design

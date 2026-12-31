@@ -1533,3 +1533,251 @@ dialog.sheet[open] {
     font-size: 0.8rem;
   }
 }
+
+/* ---------- Spielseite: Zwischenstand oben fest, Eingabe und Verlauf darunter ---------- */
+
+.screen.screen-game {
+  padding-top: 0;
+  gap: 14px;
+}
+
+/* Kopf bleibt beim Scrollen oben: Rundeninfo, Aktionen und Zwischenstand */
+.game-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: 0 -16px;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: color-mix(in srgb, var(--bg-2) 90%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.game-head .game-top {
+  align-items: center;
+}
+
+.game-head .round-title {
+  font-size: 1.4rem;
+}
+
+.game-head .eyebrow {
+  font-size: 0.7rem;
+}
+
+.top-actions {
+  align-items: center;
+}
+
+.ghost.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+/* Zwischenstand: eine Kachel je Spieler, nach Rang sortiert, horizontal scrollbar */
+.standings {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 2px 0 2px;
+}
+
+.standings::-webkit-scrollbar {
+  display: none;
+}
+
+.stand-chip {
+  flex: 0 0 auto;
+  min-width: 124px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 11px 8px;
+  border-radius: 14px;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  box-shadow: inset 4px 0 0 var(--c);
+}
+
+.stand-chip.lead {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, rgba(245, 196, 81, 0.22), var(--surface-strong));
+}
+
+.stand-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.stand-rank {
+  font-weight: 800;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stand-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;
+}
+
+.stand-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stand-score {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stand-score.neg {
+  color: var(--bad);
+}
+
+.stand-live {
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+/* Spielseite: Verlauf und Eingabe */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-layout .input-col {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.history-col {
+  padding: 16px;
+  scroll-margin-top: 180px;
+}
+
+.history-scroll {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.history-scroll .board thead th {
+  top: 0;
+}
+
+.history-scroll .board .rowhead small {
+  white-space: nowrap;
+}
+
+@media (min-width: 860px) {
+  .game-head {
+    margin: 0 -16px;
+  }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .game-layout .input-col {
+    order: 0;
+  }
+
+  .history-col {
+    position: sticky;
+    top: 180px;
+    max-height: calc(100dvh - 200px);
+  }
+
+  .history-scroll {
+    max-height: calc(100dvh - 330px);
+  }
+
+  .input-col .players {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .input-col .players {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Quer auf dem Handy: Kopf und Eingabe kompakt */
+@media (orientation: landscape) and (max-height: 520px) {
+  .game-head {
+    padding-top: 8px;
+  }
+
+  .game-head .round-title {
+    font-size: 1.15rem;
+  }
+
+  .stand-chip {
+    min-width: 110px;
+    padding: 5px 9px 6px;
+  }
+
+  .stand-score {
+    font-size: 1.1rem;
+  }
+}
+
+/* Verlauf: kompakte Tabelle, damit alle Spalten in die Spalte passen */
+.history-scroll .board {
+  min-width: 0;
+  font-size: 0.92rem;
+}
+
+.history-scroll .board th,
+.history-scroll .board td {
+  padding: 8px 6px;
+}
+
+.history-scroll .board .rowhead small {
+  display: none;
+}
+
+.history-scroll .board .action .ghost.sm {
+  padding: 0 8px;
+  min-height: 32px;
+  font-size: 0.8rem;
+}
+
+@media (min-width: 860px) {
+  /* Auf dem Desktop ist der Verlauf immer sichtbar, der Sprungknopf entfällt */
+  .top-actions #btn-to-history {
+    display: none;
+  }
+
+  .history-scroll .board .rowhead small {
+    display: none;
+  }
+}

@@ -102,28 +102,43 @@
     </section>
 
     <!-- ===== Spielansicht: Ansagen und Stiche ===== -->
-    <section id="game" class="screen" aria-labelledby="game-title" hidden>
-      <header class="game-top">
-        <div class="round-info">
-          <p id="round-eyebrow" class="eyebrow"></p>
-          <h1 id="game-title" class="round-title"></h1>
+    <section id="game" class="screen screen-game" aria-labelledby="game-title" hidden>
+      <!-- Kopf bleibt beim Scrollen oben: Rundeninfo, Aktionen und der Zwischenstand -->
+      <div class="game-head">
+        <header class="game-top">
+          <div class="round-info">
+            <p id="round-eyebrow" class="eyebrow"></p>
+            <h1 id="game-title" class="round-title"></h1>
+          </div>
+          <div class="top-actions">
+            <button type="button" class="ghost chip" id="btn-to-history">Verlauf</button>
+            <button type="button" class="icon-btn" id="btn-menu" aria-label="Menü öffnen">
+              <svg class="i" aria-hidden="true"><use href="#i-dots"/></svg>
+            </button>
+          </div>
+        </header>
+        <section id="standings" class="standings" aria-label="Zwischenstand"></section>
+      </div>
+
+      <div class="game-layout">
+        <!-- Verlauf: alle Runden mit Punkten, Korrektur jederzeit möglich -->
+        <aside class="card history-col" id="history-panel" aria-labelledby="history-title">
+          <div class="card-head">
+            <h2 id="history-title">Verlauf</h2>
+            <span id="history-count" class="pill"></span>
+          </div>
+          <div id="history" class="history-scroll"></div>
+        </aside>
+
+        <!-- Eingabe der laufenden Runde -->
+        <div class="input-col">
           <p id="dealer-line" class="muted small"></p>
+          <div id="track" class="track" aria-hidden="true"></div>
+          <ol id="steps" class="steps" aria-label="Ablauf der Runde"></ol>
+          <div id="round-summary" class="summary" aria-live="polite"></div>
+          <ol id="round-body" class="players"></ol>
         </div>
-        <div class="top-actions">
-          <button type="button" class="icon-btn" id="btn-board" aria-label="Stand und Auswertung anzeigen">
-            <svg class="i" aria-hidden="true"><use href="#i-table"/></svg>
-          </button>
-          <button type="button" class="icon-btn" id="btn-menu" aria-label="Menü öffnen">
-            <svg class="i" aria-hidden="true"><use href="#i-dots"/></svg>
-          </button>
-        </div>
-      </header>
-
-      <div id="track" class="track" aria-hidden="true"></div>
-      <ol id="steps" class="steps" aria-label="Ablauf der Runde"></ol>
-
-      <div id="round-summary" class="summary" aria-live="polite"></div>
-      <ol id="round-body" class="players"></ol>
+      </div>
 
       <footer class="action-bar">
         <p id="status" class="status" aria-live="polite"></p>
@@ -206,7 +221,7 @@
       </div>
       <p class="small muted">Zellen zeigen Ansage / Stiche und darunter die Punkte. Eine fertige Runde lässt sich korrigieren.</p>
       <div class="table-wrap">
-        <table class="board" id="board-table"></table>
+        <div id="board-table"></div>
       </div>
       <div class="dialog-actions">
         <button type="button" class="primary" data-close>Schließen</button>
