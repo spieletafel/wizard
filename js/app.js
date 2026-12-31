@@ -685,6 +685,7 @@ function setupEvents() {
   });
 
   setupStepper();
+  setupValueEdit();
 }
 
 // Stepper: Tippen, Halten zum Wiederholen, Pfeiltasten bei Fokus auf dem Wert.
@@ -739,6 +740,97 @@ function setupStepper() {
     if (!val || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
     step(val.dataset.kind, Number(val.dataset.p), e.key === 'ArrowUp' ? 1 : -1);
+  });
+}
+
+// ---------- Direkte Eingabe im Zahlenfeld ----------
+// Klick (oder Enter/Leertaste, oder eine Ziffer, auch vom Num-Block) öffnet das Feld.
+// Enter übernimmt den Wert, Escape verwirft ihn, Verlassen des Feldes übernimmt gültige Werte.
+// Wurde gerade auf einen Stepper oder ein anderes Zahlenfeld getippt? Dann
+// darf das Verlassen des Feldes nicht neu zeichnen, sonst geht der Klick verloren.
+let tapOnControl = false;
+
+function startEdit(val, seed = null) {
+  if (!val || val.tagName === 'INPUT') return;
+  const kind = val.dataset.kind;
+  const p = Number(val.dataset.p);
+  const r = G.currentRoundIndex(app.game);
+  if (r < 0) return;
+  const round = app.game.rounds[r];
+  const cur = kind === 'bid' ? round.bids[p] : round.tricks[p];
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.pattern = '[0-9]*';
+  input.maxLength = 2;
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'done';
+  input.className = 'val-input';
+  input.dataset.key = val.dataset.key;
+  input.dataset.kind = kind;
+  input.dataset.p = String(p);
+  input.setAttribute('aria-label', val.getAttribute('aria-label'));
+  input.placeholder = '–';
+  input.value = seed ?? (cur === null ? '' : String(cur));
+  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
+
+  let done = false;
+  // ok=false: Wert ungültig, Feld bleibt offen. ok=true: übernommen oder verworfen.
+  const commit = (mode) => {
+    if (done) return;
+    const quiet = mode === 'blur' && tapOnControl;
+    const text = input.value.trim();
+    if (mode === 'cancel' || text === '') { done = true; if (!quiet) render(); return; }
+    const n = Number(text);
+    const ok = attempt(() => {
+      if (n < 0 || n > round.cards) throw new RangeError(`Erlaubt sind 0 bis ${round.cards}`);
+      if (kind === 'bid') G.setBid(app.game, r, p, n);
+      else G.setTricks(app.game, r, p, n);
+      return true;
+    });
+    if (!ok) {
+      if (mode === 'blur') { done = true; render(); return; }
+      input.select();
+      return;
+    }
+    done = true;
+    saveGame();
+    navigator.vibrate?.(6);
+    if (!quiet) render();
+  };
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commit('enter'); }
+    else if (e.key === 'Escape') { e.preventDefault(); commit('cancel'); }
+  });
+  input.addEventListener('blur', () => commit('blur'));
+
+  val.replaceWith(input);
+  input.focus();
+  if (seed === null) input.select();
+  else input.setSelectionRange(input.value.length, input.value.length);
+}
+
+function setupValueEdit() {
+  document.addEventListener('pointerdown', (e) => {
+    tapOnControl = !!e.target.closest?.('.step, .val');
+  }, true);
+  document.addEventListener('click', (e) => {
+    const val = e.target.closest?.('.val[role="spinbutton"]');
+    if (val) startEdit(val);
+  });
+  document.addEventListener('keydown', (e) => {
+    const val = e.target.closest?.('.val[role="spinbutton"]');
+    if (!val) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      startEdit(val);
+    } else if (/^[0-9]$/.test(e.key)) {
+      // Ziffern auch vom Num-Block (e.key bleibt dort 0–9)
+      e.preventDefault();
+      startEdit(val, e.key);
+    }
   });
 }
 

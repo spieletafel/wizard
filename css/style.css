@@ -1980,3 +1980,40 @@ dialog.sheet[open] {
     display: inline;
   }
 }
+
+/* ---------- Zahlenfeld direkt bearbeitbar ---------- */
+.val[role="spinbutton"] {
+  cursor: text;
+}
+
+.val-input {
+  width: 100%;
+  min-height: 64px;
+  padding: 0 8px;
+  border: 2px solid var(--violet);
+  border-radius: 20px;
+  background: var(--surface-strong);
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(2.4rem, 8vw, 3.2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1;
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--violet) 25%, transparent);
+}
+
+.val-input::placeholder {
+  color: var(--muted);
+}
+
+.input-col .val-input {
+  min-height: 44px;
+  font-size: 1.7rem;
+  border-radius: 14px;
+}
+
+.val-input:focus-visible {
+  outline: none;
+}
