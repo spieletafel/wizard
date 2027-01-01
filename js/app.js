@@ -406,7 +406,7 @@ function boardHtml(g) {
   const leaders = new Set(G.ranking(g).filter((e) => e.rank === 1).map((e) => e.index));
   const current = G.isFinished(g) ? -1 : G.currentRoundIndex(g);
   const head = `<thead><tr>
-      <th scope="col">Runde</th>
+      <th scope="col"><span class="w-long">Runde</span><span class="w-short">Nr.</span></th>
       ${g.players.map((pl, p) => `<th scope="col" style="--c:${COLORS[p]}"><span class="avatar sm" aria-hidden="true">${p + 1}</span><span>${esc(pl.name)}</span></th>`).join('')}
       <th scope="col"><span class="sr-only">Aktion</span></th>
     </tr></thead>`;
@@ -431,7 +431,7 @@ function boardHtml(g) {
       ${cells}<td class="action">${action}</td></tr>`;
   }).join('');
   const foot = `<tfoot><tr>
-      <th scope="row">Summe</th>
+      <th scope="row"><span class="w-long">Summe</span><span class="w-short">Σ</span></th>
       ${totals.map((v, p) => `<td class="total${leaders.has(p) ? ' lead' : ''}">${leaders.has(p) ? icon('crown', 'crown') : ''}<strong>${v}</strong></td>`).join('')}
       <td></td></tr></tfoot>`;
   return `<table class="board">${head}<tbody>${rows}</tbody>${foot}</table>`;
