@@ -2110,3 +2110,49 @@ dialog.sheet[open] {
     padding-right: 4px;
   }
 }
+
+/* Weitere Zähler: Verweise auf die übrigen Apps der Spieletafel */
+.more-apps {
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 0.92rem;
+}
+.more-apps h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.more-apps ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.more-apps a {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+.more-apps a:hover,
+.more-apps a:focus-visible {
+  border-color: currentColor;
+}
+.more-apps a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.more-apps-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
