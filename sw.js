@@ -1,6 +1,6 @@
 // Service Worker: die App funktioniert nach dem ersten Laden auch offline.
 // Bei jeder Änderung an den Dateien CACHE hochzählen, damit alte Dateien aus dem Cache verschwinden.
-const CACHE = 'wizard-zaehler-v1';
+const CACHE = 'wizard-zaehler-v2';
 const ASSETS = [
   './',
   './index.html',
