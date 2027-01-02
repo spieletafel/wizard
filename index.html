@@ -10,6 +10,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Wizard-Zähler für 3 bis 6 Spieler: Ansagen, Stiche und Punkte. Offline nutzbar.">
   <title>Wizard-Zähler (inoffiziell)</title>
+  <link rel="canonical" href="https://spieletafel.github.io/wizard/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Spieletafel">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Wizard-Zähler (inoffiziell)">
+  <meta property="og:description" content="Wizard-Zähler für 3 bis 6 Spieler: Ansagen, Stiche und Punkte. Offline nutzbar.">
+  <meta property="og:url" content="https://spieletafel.github.io/wizard/">
+  <meta property="og:image" content="https://spieletafel.github.io/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -44,7 +53,7 @@
     <section id="setup" class="screen" aria-labelledby="setup-title" hidden>
       <header class="hero">
         <svg class="hero-hat i" aria-hidden="true"><use href="#i-hat"/></svg>
-        <h1 id="setup-title">Wizard-Zähler (inoffiziell)</h1>
+        <h1 id="setup-title" tabindex="-1">Wizard-Zähler (inoffiziell)</h1>
         <p class="muted">Ansagen, Stiche und Punkte – für 3 bis 6 Spieler</p>
       </header>
 
@@ -104,14 +113,15 @@
         <ul>
           <li><a href="../">Übersicht aller Zähler</a></li>
           <li><a href="../spielblock-allgemein/">Punkte-Zähler</a></li>
-          <li><a href="../triominos/">Triominos</a></li>
           <li><a href="../dart/">Darts</a></li>
-          <li><a href="../skat/">Skat</a></li>
+          <li><a href="../doppelkopf/">Doppelkopf</a></li>
           <li><a href="../kniffel/">Kniffel</a></li>
+          <li><a href="../skat/">Skat</a></li>
+          <li><a href="../triominos/">Triominos</a></li>
         </ul>
       </nav>
       <p class="more-apps-note">Inoffizielles Hilfsmittel. Spielnamen und Marken gehören den jeweiligen Rechteinhabern.</p>
-      <p class="more-apps-note">Datenschutz: Keine personenbezogenen Daten, Spielstände bleiben im Browser. Der Hosting-Dienst GitHub protokolliert beim Aufruf technische Zugriffsdaten, siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. · <a href="https://github.com/spieletafel/wizard/issues">Fehler melden</a></p>
+      <p class="more-apps-note">Datenschutz: kein Konto, kein Tracking. Namen und Spielstände bleiben in deinem Browser. Beim Aufruf verarbeitet GitHub als Hosting-Dienst technische Zugriffsdaten wie die IP-Adresse, siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. · <a href="https://github.com/spieletafel/wizard/issues">Fehler melden</a></p>
     </section>
 
     <!-- ===== Spielansicht: Ansagen und Stiche ===== -->
@@ -121,7 +131,7 @@
         <header class="game-top">
           <div class="round-info">
             <p id="round-eyebrow" class="eyebrow"></p>
-            <h1 id="game-title" class="round-title"></h1>
+            <h1 id="game-title" class="round-title" tabindex="-1"></h1>
           </div>
           <div class="top-actions">
             <button type="button" class="ghost chip" id="btn-to-history">Verlauf</button>
@@ -168,7 +178,7 @@
       <div class="sparkles" aria-hidden="true"></div>
       <header class="hero">
         <svg class="hero-hat i" aria-hidden="true"><use href="#i-star"/></svg>
-        <h1 id="end-title">Endstand</h1>
+        <h1 id="end-title" tabindex="-1">Endstand</h1>
         <p id="end-sub" class="muted"></p>
       </header>
 
@@ -180,7 +190,7 @@
           <ol id="ranking" class="ranking"></ol>
         </section>
         <section class="card" aria-labelledby="stats-title">
-          <div class="card-head"><h2 id="stats-title">Zahlen</h2></div>
+          <div class="card-head"><h2 id="stats-title">Statistik</h2></div>
           <ul id="stats" class="stats"></ul>
         </section>
       </div>
@@ -206,7 +216,7 @@
           <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
         </button>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Punkte aller Runden">
         <table class="result-table">
           <thead>
             <tr><th scope="col">Spieler</th><th scope="col" class="num">Ansage / Stiche</th><th scope="col" class="num">Punkte</th><th scope="col" class="num">Stand</th></tr>
@@ -232,7 +242,7 @@
         </button>
       </div>
       <p class="small muted">Zellen zeigen Ansage / Stiche und darunter die Punkte. Eine fertige Runde lässt sich korrigieren.</p>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Punkte aller Runden">
         <div id="board-table"></div>
       </div>
       <div class="dialog-actions">
@@ -255,10 +265,11 @@
         <ul>
           <li><a href="../">Übersicht aller Zähler</a></li>
           <li><a href="../spielblock-allgemein/">Punkte-Zähler</a></li>
-          <li><a href="../triominos/">Triominos</a></li>
           <li><a href="../dart/">Darts</a></li>
-          <li><a href="../skat/">Skat</a></li>
+          <li><a href="../doppelkopf/">Doppelkopf</a></li>
           <li><a href="../kniffel/">Kniffel</a></li>
+          <li><a href="../skat/">Skat</a></li>
+          <li><a href="../triominos/">Triominos</a></li>
         </ul>
       </nav>
     </div>
