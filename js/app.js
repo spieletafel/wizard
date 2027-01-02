@@ -80,6 +80,8 @@ function attempt(fn) {
 
 // ---------- Anzeige-Grundgerüst ----------
 
+let lastView = null;
+
 function render() {
   pendingRender = false;
   const g = app.game;
@@ -101,7 +103,14 @@ function render() {
   document.title = view === 'game'
     ? `Runde ${G.currentRoundIndex(g) + 1} · Wizard-Zähler`
     : 'Wizard-Zähler';
-  if (focusKey) document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+  if (lastView !== null && lastView !== view) {
+    // Neuer Bildschirm: oben anfangen, Fokus auf die Überschrift (Tastatur und Screenreader).
+    window.scrollTo({ top: 0 });
+    $(`#${view}-title`).focus({ preventScroll: true });
+  } else if (focusKey) {
+    document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+  }
+  lastView = view;
 }
 
 // ---------- Startseite ----------
@@ -407,7 +416,7 @@ function boardHtml(g) {
   const current = G.isFinished(g) ? -1 : G.currentRoundIndex(g);
   const head = `<thead><tr>
       <th scope="col"><span class="w-long">Runde</span><span class="w-short">Nr.</span></th>
-      ${g.players.map((pl, p) => `<th scope="col" style="--c:${COLORS[p]}"><span class="avatar sm" aria-hidden="true">${p + 1}</span><span>${esc(pl.name)}</span></th>`).join('')}
+      ${g.players.map((pl, p) => `<th scope="col" style="--c:${COLORS[p]}"><span class="avatar sm" aria-hidden="true">${p + 1}</span><span class="th-name">${esc(pl.name)}</span></th>`).join('')}
       <th scope="col"><span class="sr-only">Aktion</span></th>
     </tr></thead>`;
   const rows = g.rounds.map((round, ri) => {

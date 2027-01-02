@@ -10,6 +10,7 @@
   --ink: #f6f2ff;
   --muted: #aaa3cc;
   --gold: #f5c451;
+  --gold-text: #f5c451; /* Gold als Schrift: muss auf dem Hintergrund lesbar sein */
   --gold-ink: #241800;
   --violet: #8c6cff;
   --ok: #5fd39a;
@@ -33,6 +34,7 @@
     --ink: #1d1640;
     --muted: #6b6490;
     --gold: #e0a100;
+    --gold-text: #7a5600;
     --gold-ink: #1f1400;
     --violet: #5b3fd9;
     --ok: #13794b;
@@ -91,12 +93,16 @@ h1 {
   letter-spacing: -0.01em;
 }
 
+h1:focus {
+  outline: none;
+}
+
 h2 {
   font-size: 1.05rem;
 }
 
 a {
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .muted {
@@ -182,7 +188,7 @@ a {
 .hero .hero-hat {
   width: 60px;
   height: 60px;
-  color: var(--gold);
+  color: var(--gold-text);
   stroke-width: 1.5;
   filter: drop-shadow(0 6px 18px rgba(245, 196, 81, 0.35));
 }
@@ -225,7 +231,7 @@ a {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 /* ---------- Icons ---------- */
@@ -938,7 +944,7 @@ select:focus-visible,
 }
 
 .pod-1 .eyebrow {
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .pod-name {
@@ -1228,7 +1234,7 @@ dialog.sheet[open] {
 }
 
 .board tr.future {
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .board .cell {
@@ -1261,11 +1267,11 @@ dialog.sheet[open] {
 }
 
 .board .total.lead {
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .board .crown {
-  color: var(--gold);
+  color: var(--gold-text);
   width: 16px;
   height: 16px;
   margin-right: 4px;
@@ -1300,7 +1306,7 @@ dialog.sheet[open] {
 .menu-item .i {
   width: 24px;
   height: 24px;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .menu-item span {
@@ -2082,8 +2088,19 @@ dialog.sheet[open] {
 }
 
 @media (max-width: 859px) {
-  .history-scroll .board thead th span:not(.avatar):not(.w-short) {
+  .history-scroll .board thead th span:not(.avatar):not(.w-short):not(.th-name):not(.sr-only) {
     display: none;
+  }
+
+  /* Namen nur optisch ausblenden, Screenreader brauchen sie als Spaltentitel. */
+  .history-scroll .board thead th .th-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .history-scroll .board thead th .w-long,
